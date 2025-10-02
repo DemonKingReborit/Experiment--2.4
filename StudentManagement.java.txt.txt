@@ -1,0 +1,70 @@
+import java.util.List;
+import java.util.Scanner;
+
+public class StudentManagement {
+    public static void main(String[] args) {
+        StudentDAO dao = new StudentDAO();
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        try {
+            do {
+                System.out.println("\n--- Student Management ---");
+                System.out.println("1. Add Student");
+                System.out.println("2. View All Students");
+                System.out.println("3. Update Student");
+                System.out.println("4. Delete Student");
+                System.out.println("5. Exit");
+                System.out.print("Enter choice: ");
+                choice = sc.nextInt();
+                sc.nextLine();
+
+                switch (choice) {
+                    case 1:
+                        System.out.print("ID: ");
+                        int id = sc.nextInt();
+                        sc.nextLine();
+                        System.out.print("Name: ");
+                        String name = sc.nextLine();
+                        System.out.print("Department: ");
+                        String dept = sc.nextLine();
+                        System.out.print("Marks: ");
+                        double marks = sc.nextDouble();
+                        dao.addStudent(new Student(id, name, dept, marks));
+                        System.out.println("Student added.");
+                        break;
+                    case 2:
+                        List<Student> students = dao.getAllStudents();
+                        students.forEach(s -> System.out.println(s.getStudentID() + "\t" + s.getName() + "\t" + s.getDepartment() + "\t" + s.getMarks()));
+                        break;
+                    case 3:
+                        System.out.print("Enter ID to update: ");
+                        int updId = sc.nextInt();
+                        sc.nextLine();
+                        System.out.print("New Name: ");
+                        String newName = sc.nextLine();
+                        System.out.print("New Department: ");
+                        String newDept = sc.nextLine();
+                        System.out.print("New Marks: ");
+                        double newMarks = sc.nextDouble();
+                        dao.updateStudent(new Student(updId, newName, newDept, newMarks));
+                        System.out.println("Student updated.");
+                        break;
+                    case 4:
+                        System.out.print("Enter ID to delete: ");
+                        int delId = sc.nextInt();
+                        dao.deleteStudent(delId);
+                        System.out.println("Student deleted.");
+                        break;
+                    case 5:
+                        System.out.println("Exiting...");
+                        break;
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+            } while (choice != 5);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

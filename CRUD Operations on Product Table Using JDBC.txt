@@ -1,0 +1,147 @@
+import java.sql.*;
+import java.util.Scanner;
+
+public class ProductCRUD {
+    private static final String URL = "jdbc:mysql://localhost:3306/your_database_name";
+    private static final String USER = "root";
+    private static final String PASSWORD = "your_password";
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        try (Connection con = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            con.setAutoCommit(false); // Enable transaction handling
+
+            do {
+                System.out.println("\n--- Product Management ---");
+                System.out.println("1. Add Product");
+                System.out.println("2. View Products");
+                System.out.println("3. Update Product");
+                System.out.println("4. Delete Product");
+                System.out.println("5. Exit");
+                System.out.print("Enter choice: ");
+                choice = sc.nextInt();
+                sc.nextLine(); // Consume newline
+
+                switch (choice) {
+                    case 1:
+                        addProduct(con, sc);
+                        break;
+                    case 2:
+                        viewProducts(con);
+                        break;
+                    case 3:
+                        updateProduct(con, sc);
+                        break;
+                    case 4:
+                        deleteProduct(con, sc);
+                        break;
+                    case 5:
+                        System.out.println("Exiting...");
+                        break;
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+            } while (choice != 5);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void addProduct(Connection con, Scanner sc) throws SQLException {
+        System.out.print("Enter ProductID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter ProductName: ");
+        String name = sc.nextLine();
+        System.out.print("Enter Price: ");
+        double price = sc.nextDouble();
+        System.out.print("Enter Quantity: ");
+        int qty = sc.nextInt();
+
+        String sql = "INSERT INTO Product (ProductID, ProductName, Price, Quantity) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.setString(2, name);
+            ps.setDouble(3, price);
+            ps.setInt(4, qty);
+            ps.executeUpdate();
+            con.commit();
+            System.out.println("Product added successfully.");
+        } catch (SQLException e) {
+            con.rollback();
+            System.out.println("Failed to add product. Transaction rolled back.");
+            e.printStackTrace();
+        }
+    }
+
+    private static void viewProducts(Connection con) throws SQLException {
+        String sql = "SELECT * FROM Product";
+        try (Statement stmt = con.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            System.out.println("ProductID\tName\tPrice\tQuantity");
+            while (rs.next()) {
+                System.out.println(rs.getInt("ProductID") + "\t" +
+                                   rs.getString("ProductName") + "\t" +
+                                   rs.getDouble("Price") + "\t" +
+                                   rs.getInt("Quantity"));
+            }
+        }
+    }
+
+    private static void updateProduct(Connection con, Scanner sc) throws SQLException {
+        System.out.print("Enter ProductID to update: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter new ProductName: ");
+        String name = sc.nextLine();
+        System.out.print("Enter new Price: ");
+        double price = sc.nextDouble();
+        System.out.print("Enter new Quantity: ");
+        int qty = sc.nextInt();
+
+        String sql = "UPDATE Product SET ProductName=?, Price=?, Quantity=? WHERE ProductID=?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setDouble(2, price);
+            ps.setInt(3, qty);
+            ps.setInt(4, id);
+
+            int rows = ps.executeUpdate();
+            if (rows > 0) {
+                con.commit();
+                System.out.println("Product updated successfully.");
+            } else {
+                System.out.println("Product not found.");
+            }
+        } catch (SQLException e) {
+            con.rollback();
+            System.out.println("Update failed. Transaction rolled back.");
+            e.printStackTrace();
+        }
+    }
+
+    private static void deleteProduct(Connection con, Scanner sc) throws SQLException {
+        System.out.print("Enter ProductID to delete: ");
+        int id = sc.nextInt();
+
+        String sql = "DELETE FROM Product WHERE ProductID=?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            int rows = ps.executeUpdate();
+            if (rows > 0) {
+                con.commit();
+                System.out.println("Product deleted successfully.");
+            } else {
+                System.out.println("Product not found.");
+            }
+        } catch (SQLException e) {
+            con.rollback();
+            System.out.println("Delete failed. Transaction rolled back.");
+            e.printStackTrace();
+        }
+    }
+}
